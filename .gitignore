@@ -1,4 +1,4 @@
-proxytest/
+﻿proxytest/
 build/
 dist/
 tor/JJMC/tor/Tor Browser/
@@ -6,3 +6,23 @@ dist/build/*.spec
 pycache/*.pyc crash_log.txt
 jjmc_config.json
 *.spec
+__pycache__/
+*.py[cod]
+*$py.class
+.env*
+config.json
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.tox/
+venv/
+.venv/
+ENV/
+env/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

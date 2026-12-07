@@ -10,7 +10,7 @@ import concurrent.futures
 from dataclasses import dataclass
 
 def show_error_popup(title, message):
-    """Exibe pop-ups de erro críticos em qualquer sistema (Windows/Linux)"""
+    """Display critical error pop-ups on any system (Windows/Linux)"""
     if os.name == 'nt':
         import ctypes
         ctypes.windll.user32.MessageBoxW(0, message, title, 0x10)
@@ -30,7 +30,7 @@ def get_base_path():
     return os.path.dirname(os.path.abspath(__file__))
 
 def global_exception_handler(exctype, value, tb):
-    """Proteção Anti-Crash: Mostra erro em pop-up se algo der errado no .exe"""
+    """Anti-Crash Protection: Shows error in popup if something goes wrong in .exe"""
     error_msg = "".join(traceback.format_exception(exctype, value, tb))
     try:
         with open(os.path.join(get_base_path(), "crash_log.txt"), "w", encoding="utf-8") as f:
@@ -38,27 +38,27 @@ def global_exception_handler(exctype, value, tb):
     except:
         pass
     
-    show_error_popup("Erro - JJMC Proxy", f"Erro Fatal Detectado!\n\n{error_msg[:400]}...")
+    show_error_popup("Erro - JJMC Proxy", f"Fatal Error Detected!\n\n{error_msg[:400]}...")
     sys.exit(1)
 
 sys.excepthook = global_exception_handler
 
 # ======================================================
-# LÓGICA DE INICIALIZAÇÃO COM O SISTEMA (AUTO-START)
+# SYSTEM INITIALIZATION LOGIC (AUTO-START)
 # ======================================================
 def set_run_on_startup(enable: bool):
-    """Configura o programa para iniciar com o Windows ou Linux"""
-    # Define como o programa foi chamado (se é o .exe compilado ou script Python)
+    """Configures the program to start with Windows or Linux"""
+    # Defines how the program was called (compiled .exe or Python script)
     if getattr(sys, 'frozen', False):
         exe_path = sys.executable
     else:
         exe_path = f'"{sys.executable}" "{os.path.abspath(__file__)}"'
         
-    # Argumento mágico para ele iniciar escondido
+    # Magic argument for hidden startup
     cmd = f'{exe_path} --startup'
 
     if os.name == 'nt':
-        # WINDOWS: Adiciona na chave Run do Registro
+        # WINDOWS: Adds to Registry Run key
         try:
             import winreg
             key_path = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -74,9 +74,9 @@ def set_run_on_startup(enable: bool):
                     pass
             winreg.CloseKey(registry_key)
         except Exception as e:
-            print(f"Erro no Registro do Windows: {e}")
+            print(f"Windows Registry Error: {e}")
     else:
-        # LINUX: Adiciona na pasta ~/.config/autostart
+        # LINUX: Adds to ~/.config/autostart folder
         try:
             autostart_dir = os.path.expanduser("~/.config/autostart")
             desktop_file = os.path.join(autostart_dir, "jjmc_proxy.desktop")
@@ -89,7 +89,7 @@ def set_run_on_startup(enable: bool):
                 if os.path.exists(desktop_file):
                     os.remove(desktop_file)
         except Exception as e:
-            print(f"Erro no Autostart do Linux: {e}")
+            print(f"Linux Autostart Error: {e}")
 
 try:
     import subprocess
@@ -101,8 +101,8 @@ try:
     from PyQt6.QtGui import QIcon, QAction
     from PyQt6.QtCore import QThread, pyqtSignal, Qt
 except Exception as e:
-    error_text = f"Falta instalar bibliotecas!\n\nRode: pip install PyQt6\n\nErro: {str(e)}"
-    show_error_popup("Erro Fatal", error_text)
+    error_text = f"Missing libraries to install!\n\nRun: pip install PyQt6\n\nError: {str(e)}"
+    show_error_popup("Fatal Error", error_text)
     sys.exit(1)
 
 @dataclass
@@ -114,7 +114,7 @@ class ProxyInfo:
     is_working: bool = False
 
 class ConfigManager:
-    """Salva e carrega as configurações do usuário em um arquivo JSON"""
+    """Saves and loads user settings from a JSON file"""
     def __init__(self):
         self.config_path = os.path.join(get_base_path(), "jjmc_config.json")
         self.config = self.load()
@@ -155,7 +155,7 @@ class ConfigManager:
         except: pass
 
 class DiscordProxyManager:
-    """Responsável por derrubar e reiniciar o Discord com compatibilidade Linux/Windows."""
+    """Responsible for stopping and restarting Discord with Linux/Windows compatibility."""
     def __init__(self):
         self.is_windows = os.name == 'nt'
         if self.is_windows:
@@ -267,7 +267,7 @@ class ProxySniperWorker(QThread):
     def run(self):
         favs = self.config_manager.config.get("favorites", [])
         if favs:
-            self.status_update.emit(f"Testando Campeões Salvos...")
+            self.status_update.emit(f"Testing Saved Champions...")
             vip_list = [ProxyInfo(ip=f["ip"], port=f["port"]) for f in favs]
             working_vips = self._test_batch(vip_list, timeout=1.0)
             
@@ -278,16 +278,16 @@ class ProxySniperWorker(QThread):
                     self.proxy_found.emit(campeao)
                     return 
                 else:
-                    self.status_update.emit(f"Proxy VIP lento ({campeao.ping_ms:.0f}ms). Buscando novos...")
+                    self.status_update.emit(f"VIP Proxy slow ({campeao.ping_ms:.0f}ms). Searching for new ones...")
 
         current_time = time.time()
         raw_ips = set()
 
         if self.__class__._cached_raw_ips and (current_time - self.__class__._last_fetch_time < 300):
-            self.status_update.emit("Usando Radar em Cache (Anti-Block)...")
+            self.status_update.emit("Using Cached Radar (Anti-Block)...")
             raw_ips = set(self.__class__._cached_raw_ips)
         else:
-            self.status_update.emit("Baixando Radar da América Latina...")
+            self.status_update.emit("Downloading Radar from Latin America...")
             sources = [
                 "https://api.proxyscrape.com/v4/free-proxy-list/get?request=displayproxies&protocol=http,socks4,socks5&timeout=1500&country=AR,CL,UY,PY,BR,CO,PE&proxy_format=protocolipport&format=text",
                 "https://proxylist.geonode.com/api/proxy-list?protocols=socks5,socks4,http&limit=500&country=AR,CL,UY,PY,BR,CO,PE&speed=fast&sort_by=lastChecked&sort_type=desc",
@@ -327,12 +327,12 @@ class ProxySniperWorker(QThread):
             except: pass
 
         if not proxy_list:
-            self.proxy_failed.emit("APIs bloqueadas temporariamente e sem cache. Tente daqui a 5 minutos.")
+            self.proxy_failed.emit("APIs temporarily blocked and no cache available. Try again in 5 minutes.")
             return
 
         random.shuffle(proxy_list)
         test_batch = proxy_list[:200]
-        self.status_update.emit(f"Testando {len(test_batch)} novos alvos (Timeout 2.0s)...")
+        self.status_update.emit(f"Testing {len(test_batch)} new targets (Timeout 2.0s)...")
         
         working_proxies = self._test_batch(test_batch, timeout=2.0)
 
@@ -341,13 +341,13 @@ class ProxySniperWorker(QThread):
             self.config_manager.add_favorite(campeao.ip, campeao.port)
             self.proxy_found.emit(campeao)
         else:
-            self.proxy_failed.emit("Nenhum proxy sul-americano respondeu a tempo. Tente novamente.")
+            self.proxy_failed.emit("No Latin American proxy responded in time. Try again.")
 
 class ProxyApp(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("JJMC Proxy Automator")
-        # Janela um pouco maior para caber a nova opção perfeitamente
+        # Window slightly larger to fit the new option perfectly
         self.setFixedSize(400, 360) 
         self.config_manager = ConfigManager()
         self.discord_manager = DiscordProxyManager()
@@ -362,24 +362,24 @@ class ProxyApp(QMainWindow):
         self.setCentralWidget(central_widget)
         layout = QVBoxLayout(central_widget)
 
-        self.status_label = QLabel("Status: Parado")
+        self.status_label = QLabel("Status: Stopped")
         self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #d32f2f;")
         layout.addWidget(self.status_label)
 
-        mode_group = QGroupBox("Modo de Operação")
+        mode_group = QGroupBox("Operation Mode")
         mode_layout = QVBoxLayout()
         
-        self.radio_auto = QRadioButton("Modo Automático (Busca Proxies LatAm)")
+        self.radio_auto = QRadioButton("Automatic Mode (Search LatAm Proxies)")
         self.radio_auto.toggled.connect(self._toggle_manual_fields)
-        self.radio_manual = QRadioButton("Modo Manual (Proxy Privado / Pago)")
+        self.radio_manual = QRadioButton("Manual Mode (Private / Paid Proxy)")
         
         mode_layout.addWidget(self.radio_auto)
         mode_layout.addWidget(self.radio_manual)
         mode_group.setLayout(mode_layout)
         layout.addWidget(mode_group)
 
-        self.manual_group = QGroupBox("Configuração Manual")
+        self.manual_group = QGroupBox("Manual Configuration")
         form_layout = QFormLayout()
         
         self.input_ip = QLineEdit()
@@ -388,17 +388,17 @@ class ProxyApp(QMainWindow):
         self.input_port.setPlaceholderText("Ex: 8080")
         
         form_layout.addRow("IP / Host:", self.input_ip)
-        form_layout.addRow("Porta:", self.input_port)
+        form_layout.addRow("Port:", self.input_port)
         self.manual_group.setLayout(form_layout)
         layout.addWidget(self.manual_group)
 
-        # NOVA OPÇÃO: Checkbox de Auto-Start
-        self.checkbox_startup = QCheckBox("Iniciar minimizado junto com o sistema")
+        # NEW OPTION: Auto-Start Checkbox
+        self.checkbox_startup = QCheckBox("Start minimized with system")
         self.checkbox_startup.setStyleSheet("color: #555; margin-top: 5px;")
         self.checkbox_startup.toggled.connect(self.on_startup_toggled)
         layout.addWidget(self.checkbox_startup)
 
-        self.btn_toggle = QPushButton("Ligar Proxy")
+        self.btn_toggle = QPushButton("Connect Proxy")
         self.btn_toggle.setFixedHeight(45)
         self.btn_toggle.setStyleSheet("font-size: 14px; font-weight: bold;")
         self.btn_toggle.clicked.connect(self.toggle_proxy)
@@ -410,11 +410,11 @@ class ProxyApp(QMainWindow):
         self.tray_icon.setIcon(icon)
 
         self.tray_menu = QMenu()
-        self.action_toggle = QAction("Ligar Proxy", self)
+        self.action_toggle = QAction("Connect Proxy", self)
         self.action_toggle.triggered.connect(self.toggle_proxy)
-        self.action_show = QAction("Opções Avançadas", self)
+        self.action_show = QAction("Advanced Options", self)
         self.action_show.triggered.connect(self.show)
-        self.action_quit = QAction("Sair", self)
+        self.action_quit = QAction("Exit", self)
         self.action_quit.triggered.connect(self.quit_app)
 
         self.tray_menu.addAction(self.action_toggle)
@@ -432,7 +432,7 @@ class ProxyApp(QMainWindow):
     def closeEvent(self, event):
         event.ignore()
         self.hide()
-        self.tray_icon.showMessage("JJMC Proxy", "Rodando em segundo plano.", QSystemTrayIcon.MessageIcon.Information, 2000)
+        self.tray_icon.showMessage("JJMC Proxy", "Running in background.", QSystemTrayIcon.MessageIcon.Information, 2000)
 
     def _toggle_manual_fields(self):
         self.manual_group.setEnabled(self.radio_manual.isChecked())
@@ -442,7 +442,7 @@ class ProxyApp(QMainWindow):
         self.input_ip.setText(config.get("manual_ip", ""))
         self.input_port.setText(config.get("manual_port", ""))
         
-        # Carrega o estado da checkbox baseado no JSON
+        # Loads the checkbox state based on JSON
         self.checkbox_startup.setChecked(config.get("autostart", False))
 
         if config.get("mode") == "manual":
@@ -452,7 +452,7 @@ class ProxyApp(QMainWindow):
         self._toggle_manual_fields()
 
     def on_startup_toggled(self, checked):
-        # Salva no JSON e insere/remove a chave no Windows Registry!
+        # Saves to JSON and inserts/removes the registry key!
         self.config_manager.save_autostart(checked)
         set_run_on_startup(checked)
 
@@ -473,13 +473,13 @@ class ProxyApp(QMainWindow):
             ip = self.input_ip.text().strip()
             port = self.input_port.text().strip()
             if not ip or not port:
-                QMessageBox.warning(self, "Erro", "Preencha IP e Porta no modo manual!")
+                QMessageBox.warning(self, "Error", "Enter IP and Port in Manual Mode!")
                 self.btn_toggle.setEnabled(True)
                 self.action_toggle.setEnabled(True)
                 return
             self.inject_and_connect(ip, port)
         else:
-            self.status_label.setText("Iniciando Motor Automático...")
+            self.status_label.setText("Starting Automatic Mode...")
             self.status_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #ff9800;")
             
             self.worker = ProxySniperWorker(self.config_manager)
@@ -492,15 +492,15 @@ class ProxyApp(QMainWindow):
         self.status_label.setText(msg)
 
     def on_proxy_found(self, proxy):
-        self.status_label.setText("Injetando no Discord...")
+        self.status_label.setText("Injecting into Discord...")
         self.inject_and_connect(proxy.ip, proxy.port, ping=proxy.ping_ms)
 
     def on_proxy_failed(self, error_msg):
-        self.status_label.setText("Falha na Busca")
+        self.status_label.setText("Search Failed")
         self.status_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #d32f2f;")
         self.btn_toggle.setEnabled(True)
         self.action_toggle.setEnabled(True)
-        QMessageBox.warning(self, "Erro do Motor", error_msg)
+        QMessageBox.warning(self, "Engine Error", error_msg)
 
     def inject_and_connect(self, ip, port, ping=None):
         if self.discord_manager.launch_discord(ip, port):
@@ -509,13 +509,13 @@ class ProxyApp(QMainWindow):
             self.status_label.setText(f"Conectado: {ip}{ping_text}")
             self.status_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #4caf50;")
             
-            self.btn_toggle.setText("Desligar Proxy")
+            self.btn_toggle.setText("Disconnect Proxy")
             self.btn_toggle.setEnabled(True)
             self.action_toggle.setText("Desligar Proxy")
             self.action_toggle.setEnabled(True)
             self.tray_icon.showMessage("Conectado", f"Discord injetado no IP {ip}.", QSystemTrayIcon.MessageIcon.Information, 3000)
         else:
-            self.on_proxy_failed("Discord não encontrado ou falha ao iniciar.")
+            self.on_proxy_failed("Discord not found or failed to start.")
 
     def stop_proxy(self):
         self.is_running = False
@@ -527,7 +527,7 @@ class ProxyApp(QMainWindow):
         self.status_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #d32f2f;")
         self.btn_toggle.setText("Ligar Proxy")
         self.action_toggle.setText("Ligar Proxy")
-        self.tray_icon.showMessage("Desativado", "Conexão limpa. Discord reiniciado.", QSystemTrayIcon.MessageIcon.Information, 3000)
+        self.tray_icon.showMessage("Disabled", "Connection clean. Discord restarted.", QSystemTrayIcon.MessageIcon.Information, 3000)
 
     def quit_app(self):
         if self.is_running:
@@ -539,13 +539,13 @@ if __name__ == '__main__':
     app.setQuitOnLastWindowClosed(False)
     
     if not QSystemTrayIcon.isSystemTrayAvailable():
-        QMessageBox.critical(None, "Erro", "Sistema Tray não suportado.")
+        QMessageBox.critical(None, "Error", "System Tray not supported.")
         sys.exit(1)
         
     window = ProxyApp()
     
     # A MÁGICA DO AUTOSTART: Se o Windows abrir o programa, ele vai passar "--startup"
-    # Se tiver "--startup", não chamamos window.show(), ele fica escondido na bandeja!
+    # If "--startup" is passed, we don't call window.show(), it stays hidden in the tray!
     if "--startup" not in sys.argv:
         window.show()
         

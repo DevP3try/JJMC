@@ -1,84 +1,79 @@
-# JJMC
+<img src="assets/banner.svg" width="100%" alt="Project Banner" />
 
-O JJMC é um utilitário avançado e leve escrito em Python que permite rotear o tráfego do aplicativo Discord através de proxies (HTTP/SOCKS) de forma transparente.
+[![Release](https://img.shields.io/badge/release-latest-D4B974?style=flat-square&logoColor=181512)](https://github.com/DevP3try/JJMC/releases)
+[![Version](https://img.shields.io/badge/version-1.0.0-D4B974?style=flat-square&logoColor=181512)](https://github.com/DevP3try/JJMC/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-D67A4B?style=flat-square&logoColor=181512)](https://github.com/DevP3try/JJMC/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6BB37B?style=flat-square&logoColor=181512)](https://github.com/DevP3try/JJMC/blob/main/LICENSE)
 
-Projetado inicialmente com foco em usuários da América Latina, o JJMC resolve problemas de conectividade e protege a identidade do usuário, tudo isso sem sacrificar a qualidade das chamadas de voz e vídeo.
+## Overview
 
-## Recursos
+JJMC is an advanced and lightweight utility written in Python that allows routing Discord app traffic through proxies (HTTP/SOCKS) transparently. Originally designed with a focus on Latin American users, JJMC solves connectivity issues and protects user identity, all without sacrificing voice and video call quality.
 
-### Motor Automático: 
-Vasculha APIs públicas em tempo real em busca de servidores proxy gratuitos localizados no Cone Sul (Brasil, Argentina, Chile, Uruguai, etc.), filtrando conexões de alta latência e conectando você ao IP mais rápido disponível (< 150ms).
+## Key Features
 
-### Memória Inteligente: 
-O programa salva os "campeões" de velocidade localmente. Ao religar o software, ele testa seus IPs favoritos primeiro. Se o ping estiver abaixo de 300ms, ele conecta instantaneamente, poupando a rede e evitando Rate Limits em APIs públicas.
+- **Automatic Mode:** Scans public APIs in real time for free proxy servers located in South America (Brazil, Argentina, Chile, Uruguay, etc.), filtering high-latency connections and connecting to the fastest available IP (< 150ms).
+- **Smart Memory:** The program saves "champions" of speed locally. When relaunching the software, it tests your favorite IPs first. If the ping is below 300ms, it connects instantly, saving bandwidth and avoiding Rate Limits on public APIs.
+- **Split Tunneling:** Enterprise-level network engineering. Text messages, login, and images pass 100% through the proxy, keeping your identity hidden. However, sensitive Voice, Video, and Screen Share (WebRTC) traffic is directed to your direct connection. Result: Zero infinite loading and perfect ping calls (0 lag).
+- **Manual Mode:** Full support for injection of private/paid proxies.
+- **Silent Utility:** Consumes virtually 0% CPU and less than 20MB RAM while resting in the Windows System Tray.
+- **Cross-Platform:** Architecture adapted to work perfectly in Windows environments and Linux distributions (with native GUI fallback).
+- **Silent Auto-Start:** Configure JJMC to start automatically with your operating system (Windows/Linux).
 
-### Split Tunneling: 
-Engenharia de rede de nível empresarial. Mensagens de texto, login e imagens passam 100% pelo proxy, mantendo sua identidade oculta. No entanto, o tráfego sensível de Voz, Vídeo e Transmissão de Tela (WebRTC) é direcionado para a sua conexão direta. Resultado: Zero carregamento infinito e chamadas com ping perfeito (0 lag).
+## How It Works / Architecture
 
-### Modo Manual: 
-Suporte total para a injeção de proxies privados/pagos.
+JJMC doesn't touch Windows global proxy settings (which would affect your browser or games). Instead, it injects environment variables (HTTP_PROXY, HTTPS_PROXY) and Chromium startup flags (--proxy-server, --proxy-bypass-list) directly into Discord process isolation, ensuring only the app is routed.
 
-### Utilitário Silencioso: 
-Consome virtualmente 0% de CPU e menos de 20MB de RAM enquanto repousa na Bandeja do Sistema (System Tray) do Windows.
+## Getting Started
 
-### Cross-Platform: 
-Arquitetura adaptada para funcionar perfeitamente em ambientes Windows e distribuições Linux (com fallback nativo de GUI).
+### Option 1 — Standalone Executable
 
-### Auto-Start Silencioso: 
-Configure o JJMC para iniciar automaticamente com o seu sistema operacional (Windows/Linux). Ele aguardará silenciosamente na sua Bandeja do Sistema, consumindo virtualmente 0% de CPU e menos de 20MB de RAM.
+Download the latest release `JJMC.exe` from the [Releases](../../releases) tab of this repository and double-click to open. The program will minimize next to the Windows clock. Choose between "Automatic Mode" or enter your IP in "Manual Mode" and click Connect Proxy.
 
-## Instalação e Uso
+### Option 2 — Running from Source
 
-Para Usuários Comuns (Windows)
+```bash
+git clone https://github.com/DevP3try/JJMC.git
+cd JJMC
+python -m venv venv
+source venv/bin/activate  # Linux
+.\venv\Scripts\activate   # Windows
+pip install -r requirements.txt
+python JJMC.py
+```
 
-Você não precisa instalar o Python ou entender de código.
+## Configuration
 
-Vá até a aba Releases deste repositório (ou acesse a pasta dist se estiver clonando).
+The application reads its configuration from a local JSON file named `jjmc_config.json`.
 
-Baixe o arquivo ``JJMC.exe``
+```json
+{
+    "mode": "auto",
+    "manual_ip": "",
+    "manual_port": "",
+    "favorites": [],
+    "autostart": false
+}
+```
 
-Dê um duplo clique para abrir. O programa ficará minimizado ao lado do relógio do Windows.
+- **mode:** `"auto"` for automatic proxy selection, `"manual"` for private proxy injection.
+- **manual_ip:** IP address of the manual proxy.
+- **manual_port:** Port of the manual proxy.
+- **favorites:** List of previously working proxies.
+- **autostart:** Enables or disables silent auto-start with the OS.
 
-Escolha entre "Modo Automático" ou insira seu IP no "Modo Manual" e clique em Ligar Proxy. O Discord será reiniciado automaticamente já sob a nova rede.
+## Building the Executable
 
-Nota: O Windows Defender pode exibir um alerta de segurança na primeira execução (Falso Positivo). Isso ocorre porque o software altera os parâmetros de execução do processo do Discord. Basta clicar em "Mais informações" e "Executar assim mesmo".
+To generate your own executable file from source:
 
-Em caso de transmisssao ao vivo nao carregar, aperte ctrl + r para recarregar a pagina do discord e transmitir novamente.
- 
-Para Desenvolvedores (Rodando do código-fonte)
+```bash
+pip install pyinstaller
+python -m PyInstaller --noconsole --onefile JJMC.py
+```
 
-Clone o repositório:
+The final file will be available in the `dist/` folder.
 
-```git clone https://github.com/DevP3try/JJMC.git```
+## Disclaimer & License
 
+This software was developed for educational and network research purposes. Use of free proxies is subject to third-party server stability. Developers are not responsible for traffic generated by users through the application.
 
-Instale as dependências da interface gráfica:
-
-```pip install PyQt6```
-
-
-Execute o motor principal:
-
-```python JJMC.py```
-
-
-### Como Compilar (.exe)
-
-Se você fez alterações no código e deseja gerar o seu próprio arquivo executável:
-
-#### Instale o empacotador
-```pip install pyinstaller```
-
-#### Gere o executável silencioso
-```python -m PyInstaller --noconsole --onefile JJMC.py```
-
-
-O arquivo final estará disponível na pasta dist/.
-
-## Como funciona o motor por trás dos panos?
-
-O JJMC não mexe em configurações de proxy globais do Windows (que afetariam seu navegador ou jogos). Em vez disso, ele injeta variáveis de ambiente (HTTP_PROXY, HTTPS_PROXY) e flags de inicialização do Chromium (--proxy-server, --proxy-bypass-list) diretamente no isolamento do processo do Discord, garantindo que apenas o aplicativo seja roteado.
-
-## Aviso Legal
-
-Este software foi desenvolvido para fins educacionais e de pesquisa em redes. O uso de proxies gratuitos está sujeito à estabilidade de servidores de terceiros. Os desenvolvedores não se responsabilizam pelo tráfego gerado pelo usuário através do aplicativo.
+Distributed under the [MIT License](LICENSE).
